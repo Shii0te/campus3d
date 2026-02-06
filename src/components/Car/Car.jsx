@@ -31,6 +31,10 @@ export const Car = forwardRef(function Car(
   const yaw = useRef(0)
   const prevInteract = useRef(false)
   const boostActive = useRef(false)
+  
+  // Drift amélioré
+  const prevDrift = useRef(false)
+  const driftAngleBonus = useRef(0)
 
   const wheelRay = useRef(new THREE.Raycaster())
   const wallRay = useRef(new THREE.Raycaster())
@@ -355,15 +359,26 @@ export const Car = forwardRef(function Car(
 
     steer.current = THREE.MathUtils.lerp(steer.current, steerTarget, delta * 6)
 
+    // Détection du début du drift (transition false -> true)
+    const driftJustStarted = input.current.drift && !prevDrift.current
+    prevDrift.current = input.current.drift
+
     if (input.current.drift) {
-      drift.current = THREE.MathUtils.lerp(drift.current, steer.current, delta * 3)
+      // Drift cartoon avec balancement plus prononcé
+      drift.current = THREE.MathUtils.lerp(drift.current, steer.current * 1.5, delta * 5)
+      
+      // Angle du drift au début
+      if (driftJustStarted && isGrounded.current) {
+        driftAngleBonus.current = steer.current * 0.5 // Angle initial du drift plus prononcé
+      }
     } else {
       drift.current = THREE.MathUtils.lerp(drift.current, 0, delta * 5)
+      driftAngleBonus.current = THREE.MathUtils.lerp(driftAngleBonus.current, 0, delta * 3)
     }
 
     /* ----- ROTATION ----- */
     const turnBoost = input.current.boost ? BOOST_TURN_MULT : 1
-    yaw.current += (steer.current + drift.current) * delta * speed.current * 0.15 * turnBoost
+    yaw.current += (steer.current + drift.current + driftAngleBonus.current) * delta * speed.current * 0.2 * turnBoost
 
     /* ----- DÉPLACEMENT ----- */
     if (isGrounded.current && canMove) {

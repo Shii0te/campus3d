@@ -30,6 +30,9 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
     const [worldReady, setWorldReady] = useState(true)
     const [showBug, setShowBug] = useState(false)
     const [nearBall, setNearBall] = useState(false)
+    const [nearWelcomeCharacter, setNearWelcomeCharacter] = useState(false)
+    const [welcomeDialogActive, setWelcomeDialogActive] = useState(false)
+    const [displayedText, setDisplayedText] = useState('')
     const [playerPos, setPlayerPos] = useState({ x: 0, y: 0, z: 0 })
 
     const canvasRef = useRef()
@@ -112,6 +115,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
 
     const prevPauseRef = useRef(false)
     const prevInteractRef = useRef(false)
+    const prevWelcomeInteractRef = useRef(false)
     const prevMenuUpRef = useRef(false)
     const prevMenuDownRef = useRef(false)
     const prevMenuSelectRef = useRef(false)
@@ -209,9 +213,9 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
 
         const onKeyDown = (e) => {
             // Ignore si on tape dans un input/textarea
-            const isTyping = document.activeElement?.tagName === 'INPUT' || 
-                             document.activeElement?.tagName === 'TEXTAREA'
-            
+            const isTyping = document.activeElement?.tagName === 'INPUT' ||
+                document.activeElement?.tagName === 'TEXTAREA'
+
             if (e.code === 'KeyP' && !isTyping) {
                 e.preventDefault()
                 setPaused(true)
@@ -310,6 +314,73 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
         return () => window.removeEventListener('keydown', onKeyDown)
     }, [paused, controlMode, nearTeleport])
 
+    // Interaction avec le personnage de bienvenue
+    useEffect(() => {
+        const onKeyDown = (e) => {
+            if (e.code !== 'KeyE') return
+            if (paused) return
+            if (controlMode !== 'player') return
+            if (!nearWelcomeCharacter) return
+
+            // Démarrer le dialogue
+            if (!welcomeDialogActive) {
+                setWelcomeDialogActive(true)
+                setDisplayedText('')
+            }
+        }
+
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+    }, [paused, controlMode, nearWelcomeCharacter, welcomeDialogActive])
+
+    // Interaction gamepad avec le personnage de bienvenue
+    useEffect(() => {
+        if (paused || controlMode !== 'player' || !nearWelcomeCharacter) return
+
+        const checkGamepad = () => {
+            const g = gamepadRef.current
+            if (!g) return
+
+            const risingInteract = !!(g.interact && !prevWelcomeInteractRef.current)
+            prevWelcomeInteractRef.current = !!g.interact
+
+            if (risingInteract && !welcomeDialogActive) {
+                setWelcomeDialogActive(true)
+                setDisplayedText('')
+            }
+        }
+
+        const interval = setInterval(checkGamepad, 100)
+        return () => clearInterval(interval)
+    }, [paused, controlMode, nearWelcomeCharacter, welcomeDialogActive])
+
+    // Effet typewriter pour le dialogue
+    useEffect(() => {
+        if (!welcomeDialogActive) return
+
+        const fullText = "Tu te trouves ici au cœur du campus, un lieu où les idées prennent forme et où les projets deviennent réalité. Que tu sois là pour découvrir les bâtiments, explorer les formations ou simplement te repérer, prends le temps d’observer autour de toi. Chaque espace a son histoire, chaque salle a vu passer des étudiants, des projets, des réussites… et parfois quelques nuits blanches. Avance, explore, entre dans les bâtiments et fais comme chez toi: ici, c’est aussi ton campus."
+        let currentIndex = 0
+
+        const interval = setInterval(() => {
+            if (currentIndex <= fullText.length) {
+                setDisplayedText(fullText.substring(0, currentIndex))
+                currentIndex++
+            } else {
+                clearInterval(interval)
+            }
+        }, 20) // 20ms entre chaque caractère
+
+        return () => clearInterval(interval)
+    }, [welcomeDialogActive])
+
+    // Réinitialiser le dialogue quand on s'éloigne
+    useEffect(() => {
+        if (!nearWelcomeCharacter && welcomeDialogActive) {
+            setWelcomeDialogActive(false)
+            setDisplayedText('')
+        }
+    }, [nearWelcomeCharacter, welcomeDialogActive])
+
     // Navigation dans le menu avec manette/clavier
     useEffect(() => {
         if (!paused) return
@@ -334,7 +405,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                 if (down && !prevMenuDownRef.current) {
                     setMenuIndex(prev => Math.min(menuItemsCount - 1, prev + 1))
                 }
-                
+
                 // Ajuster la sensibilité si on est sur le slider (index -1)
                 if (menuIndex === -1) {
                     if (left && !prevMenuLeftRef.current) {
@@ -344,7 +415,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                         setSensitivity(prev => Math.min(0.02, prev + 0.001))
                     }
                 }
-                
+
                 if (aButton && !prevMenuSelectRef.current && menuIndex >= 0) {
                     triggerMenuAction(menuIndex)
                 }
@@ -391,7 +462,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
             return
         }
 
-        switch(index) {
+        switch (index) {
             case 0: resume(); break
             case 1: goMainMenu(); break
             case 2: setShowBug(true); break
@@ -430,7 +501,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
         <div className="game-root">
             {/* Écran de chargement */}
             {showLoading && (
-                <LoadingScreen 
+                <LoadingScreen
                     onComplete={handleLoadingComplete}
                 />
             )}
@@ -475,14 +546,14 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                         <div className="pause-actions">
                             {!showBug && (
                                 <>
-                                    <button 
-                                        className={`btn primary ${inputMode === 'gamepad' && menuIndex === 0 ? 'menu-selected' : ''}`} 
+                                    <button
+                                        className={`btn primary ${inputMode === 'gamepad' && menuIndex === 0 ? 'menu-selected' : ''}`}
                                         onClick={resume}
                                     >
                                         Reprendre
                                     </button>
-                                    <button 
-                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 1 ? 'menu-selected' : ''}`} 
+                                    <button
+                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 1 ? 'menu-selected' : ''}`}
                                         onClick={goMainMenu}
                                     >
                                         Menu principal
@@ -491,22 +562,22 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                             )}
                             {showBug && <BugReport onBack={() => setShowBug(false)} context={{ page: 'game', mode: controlMode }} />}
 
-                            <button 
-                                className={`btn ${inputMode === 'gamepad' && menuIndex === 2 ? 'menu-selected' : ''}`} 
+                            <button
+                                className={`btn ${inputMode === 'gamepad' && menuIndex === 2 ? 'menu-selected' : ''}`}
                                 onClick={() => setShowBug(true)}
                             >
                                 Signaler un bug
                             </button>
                             {!showBug && (
                                 <>
-                                    <button 
-                                        className={`btn ghost ${inputMode === 'gamepad' && menuIndex === 3 ? 'menu-selected' : ''}`} 
+                                    <button
+                                        className={`btn ghost ${inputMode === 'gamepad' && menuIndex === 3 ? 'menu-selected' : ''}`}
                                         onClick={restart}
                                     >
                                         Réinitialiser la position
                                     </button>
-                                    <button 
-                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 4 ? 'menu-selected' : ''}`} 
+                                    <button
+                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 4 ? 'menu-selected' : ''}`}
                                         onClick={() => setInputMode(prev => prev === 'keyboard' ? 'gamepad' : 'keyboard')}
                                     >
                                         Changer mode: {inputMode === 'keyboard' ? '🎮' : '⌨️'}
@@ -656,8 +727,8 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
 
             {!paused && !showLoading && controlMode === 'player' && nearCar && (
                 <div className="car-prompt">
-                    {inputMode === 'gamepad' 
-                        ? 'B pour conduire' 
+                    {inputMode === 'gamepad'
+                        ? 'B pour conduire'
                         : (isTouch ? 'appuie sur ENTRER pour conduire' : 'appuie sur E pour conduire')
                     }
                 </div>
@@ -666,6 +737,57 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
             {!paused && !showLoading && controlMode === 'player' && nearBall && (
                 <div className="ball-prompt">
                     Clic gauche pour tirer
+                </div>
+            )}
+
+            {/* Personnage de bienvenue - Prompt pour interagir */}
+            {!paused && !showLoading && controlMode === 'player' && nearWelcomeCharacter && !welcomeDialogActive && (
+                <div className="car-prompt">
+                    {inputMode === 'gamepad'
+                        ? 'B pour parler'
+                        : (isTouch ? 'PARLER' : 'E pour parler')
+                    }
+                </div>
+            )}
+
+            {/* Personnage de bienvenue - Boîte de dialogue */}
+            {!paused && !showLoading && controlMode === 'player' && welcomeDialogActive && (
+                <div style={{
+                    position: 'fixed',
+                    bottom: '60px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '80%',
+                    maxWidth: '800px',
+                    background: 'rgba(0, 0, 0, 0.85)',
+                    border: '3px solid #5fa2ff',
+                    borderRadius: '12px',
+                    padding: '25px 30px',
+                    zIndex: 10,
+                    pointerEvents: 'none',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)'
+                }}>
+                    <div style={{
+                        color: '#5fa2ff',
+                        fontSize: '1rem',
+                        fontWeight: '700',
+                        marginBottom: '10px',
+                        letterSpacing: '1px'
+                    }}>
+                        Steeve - Developpeur / Modeleur du jeu
+                    </div>
+                    <div style={{
+                        color: '#fff',
+                        fontSize: '1.3rem',
+                        fontWeight: '500',
+                        lineHeight: '1.5',
+                        minHeight: '40px'
+                    }}>
+                        {displayedText}
+                        {displayedText.length < "Bienvenue à l'IUT de Laval !".length && (
+                            <span style={{ animation: 'blink 1s infinite' }}>▌</span>
+                        )}
+                    </div>
                 </div>
             )}
 
@@ -712,7 +834,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                 <WorldColliders onReady={setWorldColliders} />
                 <Physics gravity={[0, -9.81, 0]} key={mode}>
                     <Suspense fallback={null}>
-                        {mode === 'outside' && <Map key="outside-map" />}
+                        {mode === 'outside' && <Map key="outside-map" onNearWelcomeCharacter={setNearWelcomeCharacter} welcomeDialogActive={welcomeDialogActive} />}
 
                         {mode === 'inside' && currentBuilding && (
                             <Interior

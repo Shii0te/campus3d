@@ -2,8 +2,9 @@ import { useGLTF } from '@react-three/drei'
 import { useLayoutEffect } from 'react'
 import * as THREE from 'three'
 import { RigidBody } from '@react-three/rapier'
+import WelcomeCharacter from './WelcomeCharacter'
 
-export function Map() {
+export function Map({ onNearWelcomeCharacter, welcomeDialogActive }) {
   const gltf = useGLTF('/iut-v1.glb')
   useGLTF.preload('/iut-v1.glb')
 
@@ -63,6 +64,14 @@ export function Map() {
             scale={o.scale}
           />
         ))}
+
+      {/* PERSONNAGE DE BIENVENUE */}
+      <WelcomeCharacter 
+        position={[-17.32, -3.75, -35.15]} 
+        rotation={-2.5 * Math.PI / 4}
+        onNearby={onNearWelcomeCharacter}
+        isDialogActive={welcomeDialogActive}
+      />
 
     </>
   )
