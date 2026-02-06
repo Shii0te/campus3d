@@ -1,5 +1,5 @@
 import { useGLTF } from '@react-three/drei'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { TELEPORTS } from '../data/teleports'
 
 export default function Interior({ buildingId }) {
@@ -8,7 +8,7 @@ export default function Interior({ buildingId }) {
 
   const gltf = useGLTF(config.glb)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!gltf?.scene) return
 
     gltf.scene.traverse((obj) => {
@@ -22,6 +22,19 @@ export default function Interior({ buildingId }) {
         if (name.includes('ground') || name.includes('floor') || obj.userData?.isGround) {
           obj.userData.isGround = true
         }
+        
+        // Cacher les hitboxes dans les intérieurs aussi
+        if (name.startsWith('hitbox-')) {
+          obj.userData.isCollider = true
+          obj.visible = false
+          if (obj.material) {
+            obj.material.opacity = 0
+            obj.material.transparent = true
+            obj.material.colorWrite = false
+          }
+          obj.renderOrder = -999
+        }
+        
         obj.frustumCulled = true
       }
     })

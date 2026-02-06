@@ -1,5 +1,5 @@
 import { useGLTF } from '@react-three/drei'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import * as THREE from 'three'
 import { RigidBody } from '@react-three/rapier'
 
@@ -7,8 +7,8 @@ export function Map() {
   const gltf = useGLTF('/iut-v1.glb')
   useGLTF.preload('/iut-v1.glb')
 
-  /* -------- SETUP SCENE -------- */
-  useEffect(() => {
+  /* -------- SETUP SCENE (synchrone avant rendu) -------- */
+  useLayoutEffect(() => {
     gltf.scene.traverse((obj) => {
       if (!obj.isMesh) return
 
@@ -21,10 +21,18 @@ export function Map() {
         obj.userData.isGround = true
       }
 
-      // COLLIDERS
+      // COLLIDERS - on les cache immédiatement et complètement
       if (obj.name.startsWith('hitbox-')) {
         obj.userData.isCollider = true
         obj.visible = false
+        // Rendre l'objet complètement invisible
+        if (obj.material) {
+          obj.material.opacity = 0
+          obj.material.transparent = true
+          obj.material.colorWrite = false
+        }
+        // Désactiver le rendu
+        obj.renderOrder = -999
       }
 
       // Stylisation

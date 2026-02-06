@@ -40,6 +40,9 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
     // Sync pausedRef avec paused
     useEffect(() => {
         pausedRef.current = paused
+        if (paused) {
+            setMenuIndex(-1) // Reset à la sensibilité quand on ouvre le menu
+        }
     }, [paused])
 
     const [sensitivity, setSensitivity] = useState(0.005)
@@ -48,6 +51,9 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
     const carRef = useRef()
     const [nearCar, setNearCar] = useState(false)
     const exitCarPoseRef = useRef(null)
+
+    // Navigation dans le menu
+    const [menuIndex, setMenuIndex] = useState(-1) // -1 = sensibilité, 0+ = boutons
 
     const teleportPlayer = useCallback((pos, rot) => {
         playerRef.current?.teleport(pos, rot)
@@ -106,6 +112,11 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
 
     const prevPauseRef = useRef(false)
     const prevInteractRef = useRef(false)
+    const prevMenuUpRef = useRef(false)
+    const prevMenuDownRef = useRef(false)
+    const prevMenuSelectRef = useRef(false)
+    const prevMenuLeftRef = useRef(false)
+    const prevMenuRightRef = useRef(false)
 
     function WorldColliders({ onReady }) {
         const { scene } = useThree()
@@ -299,6 +310,98 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
         return () => window.removeEventListener('keydown', onKeyDown)
     }, [paused, controlMode, nearTeleport])
 
+    // Navigation dans le menu avec manette/clavier
+    useEffect(() => {
+        if (!paused) return
+
+        const menuItemsCount = showBug ? 1 : 5 // Reprendre, Menu principal, Signaler bug, Reset, Changer mode
+
+        const handleMenuNavigation = () => {
+            const gamepads = navigator.getGamepads()
+            const gp = gamepads[0]
+
+            if (gp) {
+                // D-pad ou joystick gauche pour naviguer
+                const up = gp.buttons[12]?.pressed || gp.axes[1] < -0.5
+                const down = gp.buttons[13]?.pressed || gp.axes[1] > 0.5
+                const left = gp.buttons[14]?.pressed || gp.axes[0] < -0.5
+                const right = gp.buttons[15]?.pressed || gp.axes[0] > 0.5
+                const aButton = gp.buttons[0]?.pressed // A pour valider
+
+                if (up && !prevMenuUpRef.current) {
+                    setMenuIndex(prev => Math.max(-1, prev - 1))
+                }
+                if (down && !prevMenuDownRef.current) {
+                    setMenuIndex(prev => Math.min(menuItemsCount - 1, prev + 1))
+                }
+                
+                // Ajuster la sensibilité si on est sur le slider (index -1)
+                if (menuIndex === -1) {
+                    if (left && !prevMenuLeftRef.current) {
+                        setSensitivity(prev => Math.max(0.001, prev - 0.001))
+                    }
+                    if (right && !prevMenuRightRef.current) {
+                        setSensitivity(prev => Math.min(0.02, prev + 0.001))
+                    }
+                }
+                
+                if (aButton && !prevMenuSelectRef.current && menuIndex >= 0) {
+                    triggerMenuAction(menuIndex)
+                }
+
+                prevMenuUpRef.current = up
+                prevMenuDownRef.current = down
+                prevMenuLeftRef.current = left
+                prevMenuRightRef.current = right
+                prevMenuSelectRef.current = aButton
+            }
+        }
+
+        const onKeyDown = (e) => {
+            if (e.code === 'ArrowUp') {
+                e.preventDefault()
+                setMenuIndex(prev => Math.max(-1, prev - 1))
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault()
+                setMenuIndex(prev => Math.min(menuItemsCount - 1, prev + 1))
+            } else if (e.code === 'ArrowLeft' && menuIndex === -1) {
+                e.preventDefault()
+                setSensitivity(prev => Math.max(0.001, prev - 0.001))
+            } else if (e.code === 'ArrowRight' && menuIndex === -1) {
+                e.preventDefault()
+                setSensitivity(prev => Math.min(0.02, prev + 0.001))
+            } else if ((e.code === 'Enter' || e.code === 'Space') && menuIndex >= 0) {
+                e.preventDefault()
+                triggerMenuAction(menuIndex)
+            }
+        }
+
+        const interval = setInterval(handleMenuNavigation, 100)
+        window.addEventListener('keydown', onKeyDown)
+
+        return () => {
+            clearInterval(interval)
+            window.removeEventListener('keydown', onKeyDown)
+        }
+    }, [paused, menuIndex, showBug])
+
+    const triggerMenuAction = (index) => {
+        if (showBug) {
+            setShowBug(false)
+            return
+        }
+
+        switch(index) {
+            case 0: resume(); break
+            case 1: goMainMenu(); break
+            case 2: setShowBug(true); break
+            case 3: restart(); break
+            case 4: // Toggle input mode
+                setInputMode(prev => prev === 'keyboard' ? 'gamepad' : 'keyboard')
+                break
+        }
+    }
+
     const handleTeleport = (tp) => {
         setWorldReady(false)
 
@@ -339,7 +442,7 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                     <div className="pause-panel">
                         <h1 className="pause-title">PAUSE</h1>
 
-                        <div className="pause-setting">
+                        <div className={`pause-setting ${inputMode === 'gamepad' && menuIndex === -1 ? 'menu-selected' : ''}`}>
                             <span>SENSIBILITÉ</span>
                             <input
                                 type="range"
@@ -372,18 +475,42 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                         <div className="pause-actions">
                             {!showBug && (
                                 <>
-                                    <button className="btn primary" onClick={resume}> Reprendre </button>
-                                    <button className="btn" onClick={goMainMenu}> Menu principal </button>
+                                    <button 
+                                        className={`btn primary ${inputMode === 'gamepad' && menuIndex === 0 ? 'menu-selected' : ''}`} 
+                                        onClick={resume}
+                                    >
+                                        Reprendre
+                                    </button>
+                                    <button 
+                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 1 ? 'menu-selected' : ''}`} 
+                                        onClick={goMainMenu}
+                                    >
+                                        Menu principal
+                                    </button>
                                 </>
                             )}
                             {showBug && <BugReport onBack={() => setShowBug(false)} context={{ page: 'game', mode: controlMode }} />}
 
-                            <button className="btn" onClick={() => setShowBug(true)}>
+                            <button 
+                                className={`btn ${inputMode === 'gamepad' && menuIndex === 2 ? 'menu-selected' : ''}`} 
+                                onClick={() => setShowBug(true)}
+                            >
                                 Signaler un bug
                             </button>
                             {!showBug && (
                                 <>
-                                    <button className="btn ghost" onClick={restart}> Réinitialiser la position </button>
+                                    <button 
+                                        className={`btn ghost ${inputMode === 'gamepad' && menuIndex === 3 ? 'menu-selected' : ''}`} 
+                                        onClick={restart}
+                                    >
+                                        Réinitialiser la position
+                                    </button>
+                                    <button 
+                                        className={`btn ${inputMode === 'gamepad' && menuIndex === 4 ? 'menu-selected' : ''}`} 
+                                        onClick={() => setInputMode(prev => prev === 'keyboard' ? 'gamepad' : 'keyboard')}
+                                    >
+                                        Changer mode: {inputMode === 'keyboard' ? '🎮' : '⌨️'}
+                                    </button>
                                 </>
                             )}
                         </div>
@@ -555,18 +682,27 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
             >
                 <color attach="background" args={['#69aef8']} />
 
-                <ambientLight intensity={0.55} color="#e6f1ff" />
+                <ambientLight intensity={1} color="#e6f1ff" />
 
                 <directionalLight
                     position={[10, 80, 10]}
-                    intensity={1.25}
+                    intensity={1.5}
                     color="#fff4e0"
                     castShadow
+                    shadow-mapSize-width={2048}
+                    shadow-mapSize-height={2048}
+                    shadow-camera-left={-100}
+                    shadow-camera-right={100}
+                    shadow-camera-top={100}
+                    shadow-camera-bottom={-100}
+                    shadow-camera-near={0.5}
+                    shadow-camera-far={200}
+                    shadow-bias={-0.0001}
                 />
 
                 <directionalLight
                     position={[-30, 20, -20]}
-                    intensity={0.35}
+                    intensity={0.5}
                     color="#d9e6ff"
                 />
 
@@ -574,12 +710,13 @@ export default function Game({ autoLock, onAutoLockDone, onMainMenu }) {
                 <AdaptiveDpr />
 
                 <WorldColliders onReady={setWorldColliders} />
-                <Physics gravity={[0, -9.81, 0]}>
+                <Physics gravity={[0, -9.81, 0]} key={mode}>
                     <Suspense fallback={null}>
-                        {mode === 'outside' && <Map />}
+                        {mode === 'outside' && <Map key="outside-map" />}
 
                         {mode === 'inside' && currentBuilding && (
                             <Interior
+                                key={`inside-${currentBuilding.buildingId}`}
                                 buildingId={currentBuilding.buildingId}
                                 doorId={currentBuilding.doorId}
                             />

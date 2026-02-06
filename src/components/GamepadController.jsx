@@ -19,6 +19,21 @@ export default function GamepadController({ gamepadRef, enabled = true, sensitiv
     window.addEventListener('gamepadconnected', onConnect)
     window.addEventListener('gamepaddisconnected', onDisconnect)
 
+    // Vérifier si une manette est déjà connectée (important pour les manettes filaires)
+    const checkExistingGamepads = () => {
+      const gamepads = navigator.getGamepads()
+      for (let i = 0; i < gamepads.length; i++) {
+        if (gamepads[i]) {
+          console.log('[Gamepad] Manette déjà connectée:', gamepads[i].id)
+          connectedRef.current = true
+          break
+        }
+      }
+    }
+    
+    // Vérifier après un court délai pour laisser le navigateur initialiser
+    setTimeout(checkExistingGamepads, 100)
+
     return () => {
       window.removeEventListener('gamepadconnected', onConnect)
       window.removeEventListener('gamepaddisconnected', onDisconnect)
