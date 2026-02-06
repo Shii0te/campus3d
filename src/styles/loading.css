@@ -1,0 +1,219 @@
+.loading-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: linear-gradient(to bottom right, #eff6ff, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.loading-root.fade-out {
+  animation: fadeOut 0.5s ease-out forwards;
+}
+
+.loading-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+}
+
+/* Portal animation */
+.portal {
+  position: relative;
+  width: 192px;
+  height: 192px;
+}
+
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 4px solid;
+}
+
+.ring-outer {
+  inset: 0;
+  border-color: #3b82f6;
+  animation: spin 3s linear infinite;
+}
+
+.ring-outer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background-color: #2563eb;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ring-middle {
+  inset: 24px;
+  border-color: #60a5fa;
+  animation: spin-reverse 2s linear infinite;
+}
+
+.ring-middle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background-color: #3b82f6;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ring-inner {
+  position: absolute;
+  inset: 48px;
+  background-color: #2563eb;
+  border-radius: 50%;
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.center-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Loading text section */
+.loading-section {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.loading-text {
+  font-size: 24px;
+  font-weight: 500;
+  color: #2563eb;
+}
+
+/* Progress bar */
+.progress-container {
+  width: 320px;
+  height: 8px;
+  background-color: #dbeafe;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #2563eb;
+  border-radius: 9999px;
+}
+
+/* Progress percentage */
+.progress-text {
+  font-size: 20px;
+  font-weight: 500;
+  color: #3b82f6;
+}
+
+/* Floating dots */
+.floating-dots {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: #60a5fa;
+  border-radius: 50%;
+  animation: float-minimal 2s infinite ease-in-out;
+}
+
+.dot:nth-child(1) {
+  left: -100px;
+  top: -150px;
+  animation-delay: 0s;
+}
+
+.dot:nth-child(2) {
+  left: 0;
+  top: -150px;
+  animation-delay: 0.3s;
+}
+
+.dot:nth-child(3) {
+  left: 100px;
+  top: -150px;
+  animation-delay: 0.6s;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes float-minimal {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(80px) scale(1.2);
+    opacity: 1;
+  }
+}

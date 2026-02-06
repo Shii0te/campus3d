@@ -1,0 +1,144 @@
+/* hud.css */
+
+/* Touches clavier */
+.key {
+    min-width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(20, 20, 25, 0.85);
+    border-radius: 6px;
+
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--color-primary);
+
+    box-shadow:
+        0 4px 0 rgba(0, 0, 0, .6),
+        inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+.key.wide {
+    min-width: 72px;
+}
+
+.key-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.hud-extra {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.hud-move {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hud-mouse {
+    display: flex;
+}
+
+.mouseG {
+    border-radius: 8px 0 0 0;
+    width: 40px;
+}
+
+.mouseR {
+    border-radius: 0 8px 0 0;
+    width: 40px;
+}
+
+.mouseBody {
+    border-radius: 0 0 8px 8px;
+    width: 80px;
+    height: 55px;
+}
+
+/* ==============================
+   HUD – TOUCHES CLAVIER (GLOBAL)
+============================== */
+
+.hud-move {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+}
+
+.hud-keys {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.key-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.hud-extra {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+/* ==============================
+   TOUCHES
+============================== */
+
+.key {
+    min-width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row;
+
+    background: rgba(20, 20, 25, 0.85);
+    border-radius: 6px;
+
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--color-primary);
+
+    box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.6),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.key.wide {
+    min-width: 72px;
+}
+
+/* ==============================
+   SOURIS (HUD)
+============================== */
+
+.hud-mouse {
+    display: flex;
+}
+
+.mouseG {
+    width: 40px;
+    border-radius: 8px 0 0 0;
+}
+
+.mouseR {
+    width: 40px;
+    border-radius: 0 8px 0 0;
+}
+
+.mouseBody {
+    width: 80px;
+    height: 55px;
+    border-radius: 0 0 8px 8px;
+}

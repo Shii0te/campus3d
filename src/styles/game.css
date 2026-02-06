@@ -1,0 +1,394 @@
+/* ==============================
+   GAME ROOT
+============================== */
+
+.game-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+/* ==============================
+   CANVAS
+============================== */
+
+.game-root .hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.game-root .hud-move {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  flex-direction: row;
+}
+
+
+
+.game-root:has(canvas:focus) canvas {
+  cursor: none;
+}
+
+/* ==============================
+   DÉPLACEMENTS (HUD CLAVIER)
+============================== */
+
+.game-root .key-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ==============================
+   TOUCHES
+============================== */
+
+.game-root .key.active {
+  background: var(--color-primary);
+  color: #1b1b1b;
+
+  box-shadow:
+    0 4px 0 var(--color-primary-dark),
+    0 0 12px var(--color-button-hover-shadow);
+}
+
+/* ==============================
+   TOUCHES SUPPLÉMENTAIRES
+============================== */
+.game-root .hud-move {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.game-root .hud-extra {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+
+/* ==============================
+   MENU HUD
+============================== */
+
+.game-root .hud-menu {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background: rgba(20, 20, 25, 0.85);
+  padding: 8px 12px;
+  border-radius: 8px;
+
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.6);
+}
+
+.game-root .hud-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+/* ==============================
+   STATUS (SPRINT / SAUT)
+============================== */
+
+.game-root .hud-status {
+  position: absolute;
+  bottom: 32px;
+  right: 32px;
+  display: flex;
+  gap: 12px;
+}
+
+.game-root .status {
+  font-size: 1.6rem;
+  opacity: 0.25;
+  transform: scale(0.9);
+  transition: all 0.15s ease;
+}
+
+.game-root .status.on {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* ==============================
+   RÉTICULE
+============================== */
+
+.game-root .crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* ==============================
+   PAUSE MENU
+============================== */
+.game-root button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+
+  /* 🔥 reset total */
+  box-sizing: border-box;
+  cursor: pointer;
+  text-align: center;
+}
+
+.game-root .pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.game-root .pause-panel {
+  width: 400px;
+  padding: 48px 44px;
+
+  background: rgba(20, 20, 25, 0.9);
+
+  border-radius: 26px;
+
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.game-root .pause-title {
+  text-align: center;
+
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+
+  color: #5fa2ff;
+
+  text-shadow:
+    0 4px 0 #1e54b8,
+    0 12px 32px rgba(0, 0, 0, 0.8);
+}
+
+.game-root .pause-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.game-root .pause-setting input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 10px;
+
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+      #5fa2ff,
+      #1e54b8);
+}
+
+.game-root .pause-setting input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+
+  border-radius: 50%;
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 4px rgba(95, 162, 255, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.game-root .pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.game-root .btn {
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+
+  background: var(--color-button-bg);
+  color: var(--color-text);
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-root .btn.primary {
+  background: var(--color-primary);
+  color: #1b1b1b;
+  box-shadow: 0 6px 0 var(--color-primary-dark);
+}
+
+.game-root .btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--color-primary-dark);
+}
+
+.game-root .btn.ghost {
+  background: transparent;
+  color: #ccc;
+}
+
+
+
+/* ==============================
+   MOBILE
+============================== */
+
+.mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.look-zone {
+  position: absolute;
+  inset: 0;
+}
+
+.joy-zone {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+
+.actions {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.touch-btn {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(20,20,25,0.9);
+  color: white;
+  font-weight: 700;
+}
+
+.touch-btn.menu {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+
+/* ==============================
+   PROMPTS
+============================== */
+
+.game-root .car-prompt,
+.ball-prompt {
+  position: fixed;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  border-radius: 20px;
+  font-weight: 600;
+  z-index: 1000;
+}
+
+.debug-pos {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  font-family: monospace;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  z-index: 1000;
+  transform: translateX(-50%);
+}
+
+/* ==============================
+   HUD GAMEPAD
+============================== */
+
+.hud-gamepad {
+  position: absolute;
+  bottom: 32px;
+  left: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gamepad-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.gamepad-icon {
+  min-width: 50px;
+  text-align: center;
+}
+
+.gamepad-label {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
