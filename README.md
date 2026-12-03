@@ -4,6 +4,8 @@ Une visite de l'IUT en 3D temps réel, directement dans le navigateur, inspirée
 
 > Projet personnel en cours de développement.
 
+![Écran d'accueil de IUT 3D](docs/accueil.png)
+
 ## Fonctionnalités
 
 - Déplacement libre à pied (marche, sprint, saut) et conduite d'un véhicule

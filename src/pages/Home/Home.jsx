@@ -49,11 +49,6 @@ export default function Home({ onStart }) {
                         de l’extérieur à l’intérieur, avec à terme des
                         interactions et mini-jeux.
                     </p>
-
-                    <p>
-                        <em>(Si vous êtes patient, des nouveautés arriveront même
-                            dans la semaine.)</em>
-                    </p>
                 </div>
 
                 {/* ===== CONTRÔLES ===== */}
